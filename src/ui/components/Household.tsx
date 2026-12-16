@@ -74,7 +74,7 @@ export function HouseholdSection() {
 
   const shareCode = async () => {
     if (!s.household) return;
-    const text = `Rejoins notre foyer sur Loop 01 : ouvre https://velkair.github.io/loop-01/ puis Plus → Rejoindre un foyer, avec le code ${s.household.code}`;
+    const text = `Rejoins notre foyer sur Projet : ouvre https://velkair.github.io/projet/ puis Plus → Rejoindre un foyer, avec le code ${s.household.code}`;
     try {
       if (navigator.share) {
         await navigator.share({ text });
@@ -115,7 +115,7 @@ export function HouseholdSection() {
               ) : (
                 <>
                   <Field label="Code d'invitation">
-                    <input className="input" style={{ textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }} placeholder="LOOP-XXXXXX" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="characters" />
+                    <input className="input" style={{ textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 600 }} placeholder="FOYER-XXXXXX" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="characters" />
                   </Field>
                   <div className="muted small">Le code se trouve dans Plus → Foyer partagé, sur le téléphone qui a créé le foyer. Ce que tu as déjà sur ce téléphone sera ajouté au foyer.</div>
                 </>

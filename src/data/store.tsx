@@ -372,7 +372,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const exportData = useCallback(
     () =>
       JSON.stringify(
-        { app: 'Loop 01', version: 1, exportedAt: nowIso(), projects, tasks, history, settings },
+        { app: 'Projet', version: 1, exportedAt: nowIso(), projects, tasks, history, settings },
         null,
         2,
       ),
@@ -384,10 +384,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       d = JSON.parse(json);
     } catch {
-      throw new Error("Fichier illisible : ce n'est pas une sauvegarde Loop 01.");
+      throw new Error("Fichier illisible : ce n'est pas une sauvegarde Projet.");
     }
-    if (d?.app !== 'Loop 01' || !Array.isArray(d.projects) || !Array.isArray(d.tasks)) {
-      throw new Error("Ce fichier n'est pas une sauvegarde Loop 01.");
+    if (!['Projet', 'Loop 01'].includes(d?.app) || !Array.isArray(d.projects) || !Array.isArray(d.tasks)) {
+      throw new Error("Ce fichier n'est pas une sauvegarde Projet.");
     }
     await db.clearAll();
     await db.putMany('projects', d.projects);

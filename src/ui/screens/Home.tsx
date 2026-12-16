@@ -145,7 +145,7 @@ export function HomeScreen({ go }: { go: (tab: 'projets' | 'taches' | 'plus', op
         <div className="banner" style={{ marginBottom: 14 }}>
           <Icon name="share" size={22} />
           <div className="grow">
-            <b>Installe Loop 01 sur ton iPhone</b>
+            <b>Installe Projet sur ton iPhone</b>
             <div className="small" style={{ marginTop: 2 }}>Dans Safari, touche Partager puis « Sur l'écran d'accueil ». L'app s'ouvrira en plein écran et fonctionnera hors connexion.</div>
           </div>
           <button aria-label="Masquer" onClick={() => { localStorage.setItem('loop01-hide-install', '1'); setHideInstall(true); }}><Icon name="close" size={18} /></button>

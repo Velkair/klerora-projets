@@ -1,4 +1,4 @@
-// Modèle de données Loop 01 (étape 1 : projets et tâches)
+// Modèle de données Projet (étape 1 : projets et tâches)
 
 export type Priority = 'basse' | 'normale' | 'haute';
 

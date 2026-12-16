@@ -1,4 +1,4 @@
--- Loop 01 — base de données de synchronisation (Supabase / PostgreSQL)
+-- Projet — base de données de synchronisation (Supabase / PostgreSQL)
 -- Un « foyer » regroupe les personnes qui partagent les mêmes données.
 -- Chaque élément (projet, tâche, historique, réglages partagés) est stocké en JSON.
 
@@ -80,7 +80,7 @@ declare
 begin
   if auth.uid() is null then raise exception 'not_authenticated'; end if;
   loop
-    code := 'LOOP-';
+    code := 'FOYER-';
     for i in 1..6 loop
       code := code || substr(alphabet, 1 + floor(random() * length(alphabet))::int, 1);
     end loop;
