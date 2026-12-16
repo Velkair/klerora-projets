@@ -63,6 +63,8 @@ export interface Settings {
   homeModules: { key: HomeModule; visible: boolean }[];
   projectCategories: string[];
   taskCategories: string[];
+  /** Date de dernière modification des réglages partagés (catégories). */
+  sharedUpdatedAt?: string;
 }
 
 export const PROJECT_STATUS_LABEL: Record<ProjectStatus, string> = {

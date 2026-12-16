@@ -4,8 +4,9 @@ import { useStore } from '../../data/store';
 import { Icon } from '../components/Icon';
 import { Confirm, Segmented, Sheet } from '../components/ui';
 import type { Settings } from '../../data/types';
+import { HouseholdSection, useSync } from '../components/Household';
 
-const APP_VERSION = '0.1.0';
+const APP_VERSION = '0.2.0';
 
 function CategoriesSheet({ kind, onClose }: { kind: 'projectCategories' | 'taskCategories'; onClose: () => void }) {
   const { settings, updateSettings } = useStore();
@@ -46,6 +47,7 @@ export function MoreScreen() {
   const [pendingImport, setPendingImport] = useState<string | null>(null);
   const [nameEdit, setNameEdit] = useState(settings.firstName);
   const fileRef = useRef<HTMLInputElement>(null);
+  const syncState = useSync();
 
   const doExport = async () => {
     const json = exportData();
@@ -75,7 +77,7 @@ export function MoreScreen() {
     { icon: 'doc', label: 'Mes documents', text: 'Coffre protégé par Face ID, scan, expirations' },
     { icon: 'calendar', label: 'Calendrier et rappels', text: 'Vues jour/semaine/mois, notifications' },
     { icon: 'spark', label: 'Assistant', text: 'Demandes en langage naturel' },
-    { icon: 'repeat', label: 'Compte et synchronisation', text: 'Plusieurs appareils, partage sélectif' },
+    ...(syncState.configured ? [] : [{ icon: 'repeat', label: 'Compte et synchronisation', text: 'Plusieurs appareils, partage' }]),
   ];
 
   return (
@@ -94,6 +96,8 @@ export function MoreScreen() {
           </div>
         </label>
       </div>
+
+      <HouseholdSection />
 
       <div className="section-title">Apparence</div>
       <div className="card pad">
@@ -156,7 +160,9 @@ export function MoreScreen() {
         }}
       />
       <div className="muted small" style={{ padding: '8px 4px 0' }}>
-        Pour l'instant, tes données sont enregistrées uniquement sur cet appareil. Exporte une sauvegarde de temps en temps : la synchronisation automatique arrive avec le module « Compte ».
+        {syncState.household
+          ? 'Tes données sont sur ce téléphone et synchronisées avec ton foyer. Une sauvegarde exportée reste utile en cas de problème.'
+          : "Tes données sont enregistrées uniquement sur cet appareil. Crée ou rejoins un foyer pour les synchroniser, et exporte une sauvegarde de temps en temps."}
       </div>
 
       <div className="section-title">Prochains modules</div>
@@ -179,7 +185,7 @@ export function MoreScreen() {
       {confirmReset && (
         <Confirm
           title="Tout effacer ?"
-          text="Projets, tâches, historique et réglages seront supprimés de cet appareil. Exporte une sauvegarde avant si tu veux pouvoir les récupérer."
+          text={syncState.household ? "Projets, tâches et réglages seront supprimés de cet appareil uniquement, et ce téléphone quittera le foyer. Les données du foyer restent chez les autres membres." : 'Projets, tâches, historique et réglages seront supprimés de cet appareil. Exporte une sauvegarde avant si tu veux pouvoir les récupérer.'}
           confirmLabel="Tout effacer"
           onConfirm={async () => {
             await resetAll();

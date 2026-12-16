@@ -6,6 +6,8 @@ import { DEFAULT_SETTINGS, PROJECT_STATUS_LABEL } from './types';
 import { alive, nextOccurrenceDate, nowIso, uid } from '../services/logic';
 import { formatEuros } from '../services/logic';
 import { addDays, todayStr } from '../services/dates';
+import * as sync from '../services/sync';
+import type { RemoteItem } from '../services/sync';
 
 export interface Toast {
   id: string;
@@ -125,8 +127,56 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const tasksRef = useRef<Task[]>([]);
   const projectsRef = useRef<Project[]>([]);
+  const historyRef = useRef<HistoryEntry[]>([]);
+  const settingsRef = useRef<Settings>(DEFAULT_SETTINGS);
   tasksRef.current = tasks;
   projectsRef.current = projects;
+  historyRef.current = history;
+  settingsRef.current = settings;
+
+  /** Applique les modifications reçues de l'autre téléphone (la plus récente gagne). */
+  const applyRemoteRef = useRef(async (items: RemoteItem[]) => {
+    const newer = <T extends { id: string; updatedAt: string }>(list: T[], incoming: T[]) => {
+      const map = new Map(list.map((x) => [x.id, x]));
+      return incoming.filter((x) => {
+        const cur = map.get(x.id);
+        return !cur || cur.updatedAt < x.updatedAt;
+      });
+    };
+    const ps = newer(projectsRef.current, items.filter((i) => i.kind === 'project').map((i) => i.data as Project));
+    const ts = newer(tasksRef.current, items.filter((i) => i.kind === 'task').map((i) => i.data as Task));
+    const known = new Set(historyRef.current.map((h) => h.id));
+    const hs = items.filter((i) => i.kind === 'history').map((i) => i.data as HistoryEntry).filter((h) => !known.has(h.id));
+    const shared = items.find((i) => i.kind === 'shared' && i.id === 'categories');
+    await db.putManyRaw('projects', ps);
+    await db.putManyRaw('tasks', ts);
+    await db.putManyRaw('history', hs);
+    const merge = <T extends { id: string }>(list: T[], inc: T[]) => {
+      if (!inc.length) return list;
+      const map = new Map(list.map((x) => [x.id, x]));
+      inc.forEach((x) => map.set(x.id, x));
+      return [...map.values()];
+    };
+    if (ps.length) {
+      projectsRef.current = merge(projectsRef.current, ps);
+      setProjects(projectsRef.current);
+    }
+    if (ts.length) {
+      tasksRef.current = merge(tasksRef.current, ts);
+      setTasks(tasksRef.current);
+    }
+    if (hs.length) {
+      historyRef.current = [...historyRef.current, ...hs];
+      setHistory(historyRef.current);
+    }
+    if (shared && shared.updated_at > (settingsRef.current.sharedUpdatedAt ?? '')) {
+      const d = shared.data as Pick<Settings, 'projectCategories' | 'taskCategories'>;
+      const next = { ...settingsRef.current, ...d, sharedUpdatedAt: shared.updated_at };
+      settingsRef.current = next;
+      await db.putManyRaw('settings', [next]);
+      setSettings(next);
+    }
+  });
 
   useEffect(() => {
     db.loadAll()
@@ -135,8 +185,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setTasks(d.tasks);
         setHistory(d.history);
         setSettings(d.settings);
+        projectsRef.current = d.projects;
+        tasksRef.current = d.tasks;
+        historyRef.current = d.history;
+        settingsRef.current = d.settings;
         setReady(true);
         db.requestPersistence();
+        void sync.start(applyRemoteRef.current, () =>
+          sync.itemsFromLocal(projectsRef.current, tasksRef.current, historyRef.current, settingsRef.current),
+        );
       })
       .catch(() => {
         setError("Impossible d'ouvrir la base de données de l'iPhone. Vérifie que la navigation privée est désactivée.");
@@ -302,7 +359,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const updateSettings = useCallback(
     (patch: Partial<Settings>) =>
       safe(async () => {
-        const next = { ...settings, ...patch, id: 'settings' as const };
+        const sharedChanged =
+          (patch.projectCategories && patch.projectCategories.join('|') !== settings.projectCategories.join('|')) ||
+          (patch.taskCategories && patch.taskCategories.join('|') !== settings.taskCategories.join('|'));
+        const next = { ...settings, ...patch, id: 'settings' as const, ...(sharedChanged ? { sharedUpdatedAt: nowIso() } : {}) };
         setSettings(next);
         await db.put('settings', next);
       }),
@@ -342,6 +402,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resetAll = useCallback(async () => {
+    await sync.resetLocal();
     await db.clearAll();
     setProjects([]);
     setTasks([]);

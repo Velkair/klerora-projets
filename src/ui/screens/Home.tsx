@@ -9,6 +9,7 @@ import { Icon } from '../components/Icon';
 import { TaskEditor, TaskRow } from '../components/tasks';
 import { Progress, Sheet, Switch } from '../components/ui';
 import { ProjectEditor } from './Projects';
+import { SyncBadge } from '../components/Household';
 
 export function HomeScreen({ go }: { go: (tab: 'projets' | 'taches' | 'plus', opts?: { projectId?: string; view?: 'jour' | 'retard' }) => void }) {
   const { tasks, projects, settings, updateSettings } = useStore();
@@ -133,6 +134,7 @@ export function HomeScreen({ go }: { go: (tab: 'projets' | 'taches' | 'plus', op
         <div>
           <div className="eyebrow">{formatLong()}</div>
           <h1 className="title-xl">{greeting()}{settings.firstName ? ` ${settings.firstName}` : ''}</h1>
+          <SyncBadge />
         </div>
         <button className="icon-btn" aria-label="Personnaliser l'accueil" onClick={() => setCustomize(true)}>
           <Icon name="settings" size={20} />

@@ -4,9 +4,9 @@ import type { HistoryEntry, Project, Settings, Task } from './types';
 import { DEFAULT_SETTINGS } from './types';
 
 const DB_NAME = 'loop01';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
-type Stores = 'projects' | 'tasks' | 'history' | 'settings';
+type Stores = 'projects' | 'tasks' | 'history' | 'settings' | 'outbox' | 'meta';
 
 let dbPromise: Promise<IDBPDatabase> | null = null;
 
@@ -18,6 +18,8 @@ function db() {
         if (!d.objectStoreNames.contains('tasks')) d.createObjectStore('tasks', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('history')) d.createObjectStore('history', { keyPath: 'id' });
         if (!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('outbox')) d.createObjectStore('outbox', { keyPath: 'key' });
+        if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'id' });
       },
     });
   }
@@ -40,15 +42,54 @@ export async function loadAll() {
   };
 }
 
+type WriteHook = (store: Stores, values: unknown[]) => void;
+let writeHook: WriteHook | null = null;
+/** La synchronisation s'abonne ici pour envoyer chaque modification locale. */
+export function onLocalWrite(hook: WriteHook | null) {
+  writeHook = hook;
+}
+
+/** Écriture locale faite par l'utilisateur (sera synchronisée). */
 export async function put(store: Stores, value: unknown) {
   const d = await db();
   await d.put(store, value);
+  writeHook?.(store, [value]);
 }
 
 export async function putMany(store: Stores, values: unknown[]) {
+  if (!values.length) return;
+  await putManyRaw(store, values);
+  writeHook?.(store, values);
+}
+
+/** Écriture sans synchronisation (données reçues de l'autre appareil, file d'attente…). */
+export async function putManyRaw(store: Stores, values: unknown[]) {
+  if (!values.length) return;
   const d = await db();
   const tx = d.transaction(store, 'readwrite');
   await Promise.all([...values.map((v) => tx.store.put(v)), tx.done]);
+}
+
+export async function getAll<T>(store: Stores): Promise<T[]> {
+  const d = await db();
+  return d.getAll(store) as Promise<T[]>;
+}
+
+export async function get<T>(store: Stores, key: string): Promise<T | undefined> {
+  const d = await db();
+  return d.get(store, key) as Promise<T | undefined>;
+}
+
+export async function removeMany(store: Stores, keys: string[]) {
+  if (!keys.length) return;
+  const d = await db();
+  const tx = d.transaction(store, 'readwrite');
+  await Promise.all([...keys.map((k) => tx.store.delete(k)), tx.done]);
+}
+
+export async function clearStore(store: Stores) {
+  const d = await db();
+  await d.clear(store);
 }
 
 export async function remove(store: Stores, id: string) {
@@ -58,7 +99,7 @@ export async function remove(store: Stores, id: string) {
 
 export async function clearAll() {
   const d = await db();
-  await Promise.all((['projects', 'tasks', 'history', 'settings'] as Stores[]).map((s) => d.clear(s)));
+  await Promise.all((['projects', 'tasks', 'history', 'settings', 'outbox', 'meta'] as Stores[]).map((s) => d.clear(s)));
 }
 
 /** Demande au navigateur de ne pas effacer les données en cas de manque de place. */
