@@ -33,7 +33,7 @@ create table if not exists public.items (
 create index if not exists items_cursor on public.items (household_id, server_updated_at);
 
 -- Le curseur serveur avance à chaque écriture
-create or replace function public.touch_item() returns trigger language plpgsql as $$
+create or replace function public.touch_item() returns trigger language plpgsql set search_path = public as $$
 begin
   new.server_updated_at := clock_timestamp();
   new.updated_by := auth.uid();
@@ -129,6 +129,10 @@ begin
   return n;
 end $$;
 
+revoke execute on function public.create_household(text, text) from public, anon;
+revoke execute on function public.join_household(text, text) from public, anon;
+revoke execute on function public.push_items(uuid, jsonb) from public, anon;
+revoke execute on function public.is_member(uuid) from public, anon;
 grant execute on function public.create_household(text, text) to authenticated;
 grant execute on function public.join_household(text, text) to authenticated;
 grant execute on function public.push_items(uuid, jsonb) to authenticated;
@@ -145,3 +149,7 @@ grant select on public.households, public.household_members, public.items to aut
 grant update (name) on public.households to authenticated;
 grant update (display_name) on public.household_members to authenticated;
 grant delete on public.household_members to authenticated;
+
+revoke all on public.households, public.household_members, public.items from anon;
+revoke insert, update, delete on public.items from authenticated;
+revoke insert on public.households, public.household_members from authenticated;

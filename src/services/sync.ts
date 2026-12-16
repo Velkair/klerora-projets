@@ -256,7 +256,13 @@ function ensureRealtime() {
   channel = sb()
     .channel(`items-${hid}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'items', filter: `household_id=eq.${hid}` }, () => schedulePull(400))
-    .subscribe();
+    .subscribe((status) => {
+      console.info('[sync] temps réel :', status);
+      // Canal coupé (réseau, veille) : on le recrée au prochain cycle
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+        stopRealtime();
+      }
+    });
 }
 
 function stopRealtime() {
@@ -289,9 +295,10 @@ export async function start(apply: ApplyRemote, collect: CollectAll) {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') schedulePull(200);
     });
+    // Filet de sécurité si le temps réel est coupé
     setInterval(() => {
       if (document.visibilityState === 'visible') void syncNow();
-    }, 60_000);
+    }, 20_000);
   }
   void syncNow();
 }

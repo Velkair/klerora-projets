@@ -6,7 +6,7 @@ import { Confirm, Segmented, Sheet } from '../components/ui';
 import type { Settings } from '../../data/types';
 import { HouseholdSection, useSync } from '../components/Household';
 
-const APP_VERSION = '0.2.0';
+const APP_VERSION = '0.3.0';
 
 function CategoriesSheet({ kind, onClose }: { kind: 'projectCategories' | 'taskCategories'; onClose: () => void }) {
   const { settings, updateSettings } = useStore();
