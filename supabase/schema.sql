@@ -1,4 +1,4 @@
--- Projet — base de données de synchronisation (Supabase / PostgreSQL)
+-- Klerora - Projets — base de données de synchronisation (Supabase / PostgreSQL)
 -- Un « foyer » regroupe les personnes qui partagent les mêmes données.
 -- Chaque élément (projet, tâche, historique, réglages partagés) est stocké en JSON.
 

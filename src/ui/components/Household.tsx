@@ -74,7 +74,7 @@ export function HouseholdSection() {
 
   const shareCode = async () => {
     if (!s.household) return;
-    const text = `Rejoins notre foyer sur Projet : ouvre https://velkair.github.io/projet/ puis Plus → Rejoindre un foyer, avec le code ${s.household.code}`;
+    const text = `Rejoins notre foyer sur Klerora - Projets : ouvre https://velkair.github.io/klerora-projets/ puis Plus → Rejoindre un foyer, avec le code ${s.household.code}`;
     try {
       if (navigator.share) {
         await navigator.share({ text });

@@ -51,12 +51,12 @@ export function MoreScreen() {
 
   const doExport = async () => {
     const json = exportData();
-    const fname = `projet-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+    const fname = `klerora-projets-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
     const file = new File([json], fname, { type: 'application/json' });
     try {
       const nav = navigator as Navigator & { canShare?: (d: unknown) => boolean };
       if (nav.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'Sauvegarde Projet' });
+        await navigator.share({ files: [file], title: 'Sauvegarde Klerora - Projets' });
         return;
       }
     } catch (e) {
@@ -179,7 +179,7 @@ export function MoreScreen() {
         ))}
       </div>
 
-      <div className="muted small" style={{ textAlign: 'center', marginTop: 24 }}>Projet · version {APP_VERSION}</div>
+      <div className="muted small" style={{ textAlign: 'center', marginTop: 24 }}>Klerora - Projets · version {APP_VERSION}</div>
 
       {cats && <CategoriesSheet kind={cats} onClose={() => setCats(null)} />}
       {confirmReset && (

@@ -1,8 +1,8 @@
-# Projet
+# Klerora - Projets
 
 Application iPhone personnelle (web app installable) pour organiser projets, tâches et vie du foyer, à partager en famille.
 
-**Installer sur l'iPhone :** ouvrir https://velkair.github.io/projet/ dans Safari, puis Partager → « Sur l'écran d'accueil ».
+**Installer sur l'iPhone :** ouvrir https://velkair.github.io/klerora-projets/ dans Safari, puis Partager → « Sur l'écran d'accueil ».
 
 ## Technique
 - React + TypeScript + Vite, publié en un seul fichier HTML (+ icônes, manifest, service worker)

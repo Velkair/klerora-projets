@@ -1,5 +1,5 @@
-/* Projet — service worker : fonctionnement hors connexion */
-const CACHE = 'projet-v2';
+/* Klerora - Projets — service worker : fonctionnement hors connexion */
+const CACHE = 'klerora-projets-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

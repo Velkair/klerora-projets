@@ -372,7 +372,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const exportData = useCallback(
     () =>
       JSON.stringify(
-        { app: 'Projet', version: 1, exportedAt: nowIso(), projects, tasks, history, settings },
+        { app: 'Klerora - Projets', version: 1, exportedAt: nowIso(), projects, tasks, history, settings },
         null,
         2,
       ),
@@ -384,10 +384,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       d = JSON.parse(json);
     } catch {
-      throw new Error("Fichier illisible : ce n'est pas une sauvegarde Projet.");
+      throw new Error("Fichier illisible : ce n'est pas une sauvegarde Klerora - Projets.");
     }
-    if (!['Projet', 'Loop 01'].includes(d?.app) || !Array.isArray(d.projects) || !Array.isArray(d.tasks)) {
-      throw new Error("Ce fichier n'est pas une sauvegarde Projet.");
+    if (!['Klerora - Projets', 'Projet', 'Loop 01'].includes(d?.app) || !Array.isArray(d.projects) || !Array.isArray(d.tasks)) {
+      throw new Error("Ce fichier n'est pas une sauvegarde Klerora - Projets.");
     }
     await db.clearAll();
     await db.putMany('projects', d.projects);
